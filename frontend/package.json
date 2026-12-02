@@ -1,0 +1,9 @@
+{
+  "name": "jwtsample-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependency-free static host and browser UI for the Zendesk Messaging JWT login sample",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

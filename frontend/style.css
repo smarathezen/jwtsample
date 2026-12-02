@@ -1,0 +1,315 @@
+/**
+ * Code disclaimer: The code snippet above is provided as an example to help with your implementation. It may need to be adapted to your environment and configuration. Please review and test it in a safe, non-production environment before deploying.
+ *
+ * You’re responsible for validating the code, backing up relevant data, and ensuring it meets your security and compliance requirements. Zendesk does not guarantee that example code will work in every environment or support custom code outside the scope of your plan.
+ */
+/*
+ * Visual styles for the sign-in page in index.html. These rules only affect
+ * presentation; login and Zendesk behavior is implemented in index.js.
+ */
+/* Shared palette and browser defaults used throughout the page. */
+:root {
+  color-scheme: light;
+  font-family: "DM Sans", sans-serif;
+  color: #17263d;
+  background: #f4f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #17263d;
+  --muted: #718096;
+  --line: #dce4ee;
+  --blue: #315ee8;
+  --blue-dark: #244ac2;
+}
+
+/* Include padding and borders in declared element dimensions. */
+* {
+  box-sizing: border-box;
+}
+
+/* Full-page background and minimum viewport sizing. */
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(111, 153, 255, 0.15), transparent 32rem),
+    radial-gradient(ellipse at 90% 90%, rgba(120, 207, 195, 0.13), transparent 30rem),
+    #f4f7fb;
+}
+
+/* Keep native form controls consistent with the selected typeface. */
+button,
+input {
+  font: inherit;
+}
+
+/* Center the sign-in card on larger screens and provide outer spacing. */
+.page-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px 24px;
+}
+
+/* Card surface and shadow distinguish the form from the page background. */
+.login-card {
+  width: min(100%, 448px);
+  padding: 38px 42px 30px;
+  border: 1px solid rgba(215, 225, 238, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 24px 70px rgba(29, 48, 78, 0.1), 0 2px 8px rgba(29, 48, 78, 0.035);
+}
+
+/* Brand wordmark and icon at the top of the card. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #4779ff, #3153cf);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 5px 12px rgba(49, 94, 232, 0.25);
+}
+
+.brand-light {
+  color: #8390a3;
+  font-weight: 500;
+}
+
+/* Introductory heading and supporting copy. */
+.intro {
+  margin: 39px 0 28px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(28px, 7vw, 34px);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+}
+
+.intro-copy {
+  max-width: 315px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Form layout, field labels, text inputs, and keyboard focus states. */
+.login-form {
+  display: grid;
+  gap: 19px;
+}
+
+.login-form[hidden] {
+  display: none;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label,
+.checkbox-row label {
+  color: #34445b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: #a4afbd;
+}
+
+.field input:hover {
+  border-color: #b7c5d8;
+}
+
+.field input:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(49, 94, 232, 0.13);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: -1px;
+}
+
+.checkbox-row input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  margin: 1px 0 0;
+  accent-color: var(--blue);
+}
+
+.checkbox-row input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(49, 94, 232, 0.35);
+  outline-offset: 3px;
+}
+
+.field-hint {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Primary action button and disabled/hover/pressed feedback. */
+button {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--blue);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(49, 94, 232, 0.2);
+  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--blue-dark);
+  box-shadow: 0 9px 18px rgba(49, 94, 232, 0.25);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.button-arrow {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Login progress/error text and the small footer notes. */
+.status {
+  min-height: 18px;
+  margin: -7px 0 0;
+  color: #53647b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.secure-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 17px 0 0;
+  color: #8793a3;
+  font-size: 11px;
+}
+
+.secure-note span {
+  color: #39a98d;
+  font-size: 8px;
+}
+
+.page-footer {
+  margin-top: 22px;
+  color: #8793a3;
+  font-size: 12px;
+}
+
+.page-footer a {
+  margin-left: 3px;
+  color: #536b9f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-footer a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+/* Narrow screens use tighter card spacing and align the card within the page. */
+@media (max-width: 480px) {
+  .page-shell {
+    justify-content: flex-start;
+    padding: 28px 15px 20px;
+  }
+
+  .login-card {
+    margin: auto 0;
+    padding: 30px 24px 25px;
+    border-radius: 16px;
+  }
+
+  .intro {
+    margin-top: 32px;
+  }
+}
+
+/* Reduce animation for users who request reduced motion in system settings. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

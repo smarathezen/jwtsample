@@ -1,0 +1,12 @@
+# Local secrets and environment-specific settings. Keep .env.example files
+# eligible for version control as safe templates.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Installed dependencies
+node_modules/
+**/node_modules/

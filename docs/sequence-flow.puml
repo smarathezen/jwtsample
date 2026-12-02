@@ -1,0 +1,109 @@
+/'
+Code disclaimer: The code snippet above is provided as an example to help with your implementation. It may need to be adapted to your environment and configuration. Please review and test it in a safe, non-production environment before deploying.
+
+You’re responsible for validating the code, backing up relevant data, and ensuring it meets your security and compliance requirements. Zendesk does not guarantee that example code will work in every environment or support custom code outside the scope of your plan.
+'/ 
+@startuml Zendesk_Messaging_Authentication
+title Zendesk Messaging Login, Chat, and Re-login
+
+autonumber
+hide footbox
+skinparam backgroundColor #FFFFFF
+skinparam sequence {
+  ArrowColor #315EE8
+  LifeLineBorderColor #718096
+  LifeLineBackgroundColor #F4F7FB
+  ParticipantBorderColor #315EE8
+  ParticipantBackgroundColor #EEF2FF
+  ParticipantFontColor #17263D
+  ActorBorderColor #315EE8
+  ActorBackgroundColor #EEF2FF
+  BoxBorderColor #DCE4EE
+  BoxBackgroundColor #F8FAFC
+  GroupBorderColor #94A3B8
+  GroupBackgroundColor #F8FAFC
+}
+
+actor User
+participant "Browser page" as Browser
+participant "frontend/index.js" as Frontend
+participant "backend/app.js" as API
+database "In-memory session Map" as Sessions
+participant "Zendesk Messaging widget" as Zendesk
+
+== First login ==
+
+User -> Browser: Enter username, email, and password
+User -> Frontend: Submit sign-in form
+Frontend -> API: POST /logout\n(credentials included)
+API -> Sessions: Delete session from cookie, if present
+API --> Frontend: 204 No Content\nExpire session cookie
+
+Frontend -> API: POST /login\n(username, email, password)
+note right of API
+  Demo behavior: all non-empty credentials
+  are accepted. Replace this with real
+  account verification before production.
+end note
+API -> Sessions: Store user and 8-hour expiry\nunder random session ID
+API --> Frontend: 200 OK\nHttpOnly session cookie + sample userMetadata
+
+Frontend -> Zendesk: messenger: logoutUser
+note right of Frontend: Clears any previous Zendesk identity.
+Frontend -> Zendesk: messenger: loginUser\n(token callback, login callback)
+Zendesk -> Frontend: Invoke token callback
+Frontend -> API: POST /messaging-jwt\n(session cookie included)
+API -> Sessions: Look up valid session
+Sessions --> API: User identity
+API -> API: Sign 5-minute HS256 JWT\nwith SHARED_SECRET and KEY_ID
+API --> Frontend: 200 OK + JWT\nCache-Control: no-store
+Frontend -> Zendesk: callback(JWT)
+
+alt Zendesk rejects JWT
+  Zendesk --> Frontend: Login callback with error
+  Frontend --> Browser: Keep form available\nand show authentication error
+else Zendesk accepts JWT
+  Zendesk --> Frontend: Login callback without error
+  Frontend -> Zendesk: messenger: updateUser(userMetadata)
+  Zendesk --> Frontend: updateUser callback
+  Frontend -> Zendesk: messenger:set conversationTags
+  Frontend -> Zendesk: messenger: show
+  Frontend -> Zendesk: messenger: open
+  note over Zendesk
+    Zendesk creates the conversation as part of authentication.
+    The frontend does not call newConversation.
+  end note
+end
+
+opt Zendesk later needs a fresh JWT (for example, after a 401)
+  Zendesk -> Frontend: Invoke the same token callback again
+  Frontend -> API: POST /messaging-jwt\n(session cookie included)
+  API -> Sessions: Look up valid session
+  Sessions --> API: User identity
+  API -> API: Sign a new 5-minute JWT
+  API --> Frontend: 200 OK + fresh JWT
+  Frontend -> Zendesk: callback(fresh JWT)
+end
+
+opt User reloads and signs in as another user
+  User -> Browser: Reload page and enter second user's details
+  User -> Frontend: Submit sign-in form
+  Frontend -> API: POST /logout
+  API -> Sessions: Delete first app session
+  API --> Frontend: 204 No Content\nExpire old cookie
+  Frontend -> API: POST /login\n(second user's credentials)
+  API -> Sessions: Store second user and expiry
+  API --> Frontend: 200 OK\nNew session cookie + userMetadata
+  Frontend -> Zendesk: messenger: logoutUser
+  note over Frontend,Zendesk
+    Then the standard loginUser, JWT, profile update,
+    tags, and conversation-open sequence runs again.
+  end note
+end
+
+legend bottom
+  App session lifetime: 8 hours (in-memory in this sample)
+  Zendesk JWT lifetime: 5 minutes
+  The session lets the backend issue replacement JWTs without another form login.
+endlegend
+@enduml
